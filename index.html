@@ -208,45 +208,28 @@ select { background: var(--panel); border: 1px solid var(--line); border-radius:
   -webkit-mask: radial-gradient(circle closest-side, transparent calc(var(--lab) * 100%), #000 calc(var(--lab) * 100% + 1%));
           mask: radial-gradient(circle closest-side, transparent calc(var(--lab) * 100%), #000 calc(var(--lab) * 100% + 1%)); }
 
-/* Liquid-filled: a sealed chamber round a small center label, part filled with colored
-   liquid (often with glitter). The chamber turns with the record, but the liquid stays
-   level and rocks; sliding out of the sleeve or turning on the platter drags it up one
-   side, and when the record stops it settles back with a little slosh. */
-.liq .spin { background: radial-gradient(circle closest-side, rgba(223, 227, 232, .3) calc(var(--lab) * 100%), var(--v1) calc(var(--lab) * 100% + .2%)); }
-.liq .label { inset: calc((1 - var(--lab) * .42) * 50%); }
-.liq .sheen { -webkit-mask: radial-gradient(circle closest-side, transparent calc(var(--lab) * 42%), #000 calc(var(--lab) * 42% + 1%));
-                      mask: radial-gradient(circle closest-side, transparent calc(var(--lab) * 42%), #000 calc(var(--lab) * 42% + 1%)); }
-.liquid { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; pointer-events: none; background: rgba(225, 232, 240, .1);
-  -webkit-mask: radial-gradient(circle closest-side, transparent calc(var(--lab) * 42%), #000 calc(var(--lab) * 42% + .5%), #000 calc(var(--lab) * 100% - .3%), transparent calc(var(--lab) * 100% + .2%));
-          mask: radial-gradient(circle closest-side, transparent calc(var(--lab) * 42%), #000 calc(var(--lab) * 42% + .5%), #000 calc(var(--lab) * 100% - .3%), transparent calc(var(--lab) * 100% + .2%)); }
-/* The chamber walls, over the liquid. */
-.liquid::after { content: ""; position: absolute; inset: 0;
-  background: radial-gradient(circle closest-side, rgba(0,0,0,.4) calc(var(--lab) * 42% + .5%), rgba(255,255,255,.4) calc(var(--lab) * 42% + 1%), transparent calc(var(--lab) * 42% + 2%),
-    transparent calc(var(--lab) * 100% - 2%), rgba(255,255,255,.35) calc(var(--lab) * 100% - .8%), rgba(0,0,0,.45) calc(var(--lab) * 100%)); }
-.tide { position: absolute; inset: 0; transform: rotate(var(--tilt, 0deg)); transition: transform 1.6s cubic-bezier(.3, 1.7, .45, 1); }
-.slosh { position: absolute; inset: 0; animation: slosh 5.5s ease-in-out infinite alternate; }
-@keyframes slosh { from { rotate: -5deg; } to { rotate: 5deg; } }
-/* The surface is a strip three records wide with a wave cut along its top, flowing sideways
-   by one record width per loop. */
-.wave { position: absolute; left: -50%; width: 300%; top: 48.5%; height: 42%; background: var(--liq); animation: flow var(--flow, 6s) linear infinite;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5C25 0 25 0 50 5S75 10 100 5V10H0Z'/%3E%3C/svg%3E") 0 0 / calc(100% / 6) 9% repeat-x, linear-gradient(transparent 8.5%, #000 8.5%);
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5C25 0 25 0 50 5S75 10 100 5V10H0Z'/%3E%3C/svg%3E") 0 0 / calc(100% / 6) 9% repeat-x, linear-gradient(transparent 8.5%, #000 8.5%); }
-.wave.back { top: 47%; opacity: .5; filter: brightness(1.4); animation-direction: reverse; animation-duration: calc(var(--flow, 6s) * 1.6);
-  -webkit-mask-size: calc(100% / 9) 9%, auto; mask-size: calc(100% / 9) 9%, auto; }
-.wave.back::before, .wave.back::after { display: none; }
-/* Glitter (or, without it, a few bubbles) suspended in the liquid: it flows with the
-   surface, sinks and lifts, and twinkles as the flakes turn. */
-.wave::before, .wave::after { content: ""; position: absolute; inset: 0; animation: sink 7s ease-in-out infinite alternate;
-  background-image: radial-gradient(circle at 20% 30%, var(--glit) 0 5%, transparent 8%), radial-gradient(circle at 70% 60%, var(--glit) 0 4%, transparent 7%),
-    radial-gradient(circle at 45% 80%, var(--glit) 0 6%, transparent 9%);
-  background-size: 1.9% 13%, 2.7% 17%, 1.3% 11%; }
-.wave::after { background-size: 2.3% 15%, 1.1% 19%, 3.1% 12%; background-position: 1% 3%, 2% 5%, 0 7%; animation: twinkle 1.3s steps(3) infinite alternate, sink 9s ease-in-out -3s infinite alternate-reverse; }
-@keyframes flow { to { transform: translateX(-33.3333%); } }
-@keyframes sink { from { translate: 0 -4%; } to { translate: 0 5%; } }
-@keyframes twinkle { from { opacity: .2; } to { opacity: 1; } }
-.card.live .liq { --tilt: 11deg; --flow: 3.5s; }
-.lb-rec .liq { --tilt: 20deg; --flow: 2.4s; }
-.lb-rec .liq:hover { --tilt: 0deg; --flow: 6s; }
+/* Liquid-filled: two pressings sealed together round a chamber that runs under the whole
+   playing area, filled with colored liquid. Like a lava lamp, blobs of deeper color drift
+   through a lighter wash, merge and pull apart, very slowly; glitter, if any, hangs in it.
+   The liquid sits inside the record, so it turns with it. */
+.liquid { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; pointer-events: none; background: var(--wash);
+  -webkit-mask: radial-gradient(circle closest-side, transparent calc(var(--lab) * 100% + 2.5%), #000 calc(var(--lab) * 100% + 3.5%), #000 94%, transparent 95.5%);
+          mask: radial-gradient(circle closest-side, transparent calc(var(--lab) * 100% + 2.5%), #000 calc(var(--lab) * 100% + 3.5%), #000 94%, transparent 95.5%); }
+/* The blobs are blurred together and cut back to a hard edge, so they merge like wax. */
+.lava { position: absolute; inset: 0; filter: url(#goo); opacity: .9; }
+.blob { position: absolute; left: var(--x); top: var(--y); width: var(--s); aspect-ratio: 1; margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%; background: var(--liq); animation: lava var(--t) ease-in-out var(--d) infinite alternate; }
+@keyframes lava {
+  0% { transform: translate(0, 0) scale(1, 1); }
+  35% { transform: translate(var(--dx), calc(var(--dy) * -.5)) scale(1.18, .86); }
+  70% { transform: translate(calc(var(--dx) * -.4), var(--dy)) scale(.84, 1.12); }
+  100% { transform: translate(calc(var(--dx) * -.8), calc(var(--dy) * -.3)) scale(1.06, .94); }
+}
+.glitter { position: absolute; inset: -6%; animation: drift 70s ease-in-out infinite alternate;
+  background-image: radial-gradient(circle at 20% 30%, var(--glit) 0 4%, transparent 6%), radial-gradient(circle at 70% 60%, var(--glit) 0 3%, transparent 5%),
+    radial-gradient(circle at 45% 80%, var(--glit) 0 5%, transparent 7%);
+  background-size: 7.3% 6.9%, 11.1% 9.7%, 8.7% 12.1%; }
+@keyframes drift { from { transform: rotate(-4deg) translate(-1.5%, 1%); } to { transform: rotate(5deg) translate(1.5%, -1%); } }
 
 .halo { position: absolute; z-index: 0; left: 4%; top: 4%; width: 82%; aspect-ratio: 1; border-radius: 12px; pointer-events: none;
   background-position: center; background-size: cover; filter: blur(30px) saturate(2.2); opacity: 0; transition: opacity .5s; }
@@ -347,6 +330,7 @@ footer { padding-block: 0 48px; color: var(--mute); font: 400 12px var(--mono); 
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo"><feGaussianBlur stdDeviation="7"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -8"/><feGaussianBlur stdDeviation=".7"/></filter></svg>
 <div class="ambient" aria-hidden="true"><div class="glow"></div><div class="glow"></div></div>
 
 <header class="hero wrap">
@@ -536,6 +520,8 @@ const COLORS = [
 const CLEAR = /\b(semi[- ]?clear|semi[- ]?transparent|clear|transparent|transparant|translucent|see[- ]through|crystal)\b/g;
 // Text between two colors that makes the second one the base: "Red in Clear", "Black Splatter on White".
 const LIQUID = /\bliquid|\b(oil|water)[- ]filled\b/;
+// "Liquid Filled" may be in the free text or in the format's descriptions.
+const isLiquid = (f) => LIQUID.test(`${f.text || ""} ${(f.descriptions || []).join(" ")}`.toLowerCase());
 const BASE_AFTER = /^\s*(splatt?ers?\s+)?(in|on|inside|within|over)\s+(a\s+)?$/;
 const hexRgb = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 const light = (hex) => { const [r, g, b] = hexRgb(hex); return r * .3 + g * .59 + b * .11 > 150; };
@@ -576,7 +562,7 @@ function vinylLook(text, desc, id) {
   // Liquid-filled: the color named just before "Liquid" fills the chamber, the one before
   // "Glitter" is the glitter; neither is a color of the vinyl itself.
   let liquid = null;
-  if (LIQUID.test(lower)) {
+  if (LIQUID.test(lower) || isLiquid({ descriptions: desc })) {
     const take = (re) => {
       for (const m of lower.matchAll(re)) {
         const k = found.findIndex((c) => c.end <= m.index && /^[\s-]*$/.test(lower.slice(c.end, m.index)));
@@ -588,8 +574,9 @@ function vinylLook(text, desc, id) {
     const glitter = /\b(glitter|sparkl|flake|shimmer)/.test(lower);
     const gc = take(/\b(glitter|sparkl|flake|shimmer)/g);
     liquid = {
-      c: rgba({ hex: lc.hex, a: Math.min(lc.a, .88) }),
-      g: gc ? rgba(gc) : glitter ? (light(lc.hex) ? "#c9a243" : "#f1d98a") : "rgba(255,255,255,.4)",
+      c: lc.hex,
+      w: rgba({ hex: lc.hex, a: Math.min(lc.a, .45) }),
+      g: gc ? rgba(gc) : glitter ? (light(lc.hex) ? "#c9a243" : "#f1d98a") : "",
     };
     if (!found.length) found.push({ i: 0, end: 0, hex: "#dfe3e8", a: .3 });
   }
@@ -822,7 +809,7 @@ function parseRelease(it) {
   // its color, effect and speed all come from the first one, unless another disc in the
   // release is liquid-filled: that one is drawn instead.
   const mainDesc = main.descriptions || [];
-  const drawn = fm.find((f) => DISC[f.name] === "vinyl" && LIQUID.test((f.text || "").toLowerCase())) || main;
+  const drawn = fm.find((f) => DISC[f.name] === "vinyl" && isLiquid(f)) || main;
   const desc = drawn.descriptions || [];
   const text = drawn.text || "";
   const disc = DISC[drawn.name] || "";
@@ -958,6 +945,21 @@ function sleeveHTML(r, eager = false) {
     ? `<div class="sleeve"><img src="${r.cover}" alt=""${eager ? ` class="in"` : ` loading="lazy"`} decoding="async"><span class="glare"></span>${badge}</div>`
     : `<div class="sleeve blank" style="--h:${r.hue}"><span class="bl"><b>${esc(r.artist)}</b>${esc(r.title)}</span><span class="glare"></span>${badge}</div>`;
 }
+// Lava blobs placed round the playing area, seeded by the release so each copy keeps its own.
+function liquidHTML(r) {
+  const N = makeNoise(r.id + 7), inner = r.lab / 2 + .05, blobs = [];
+  const pc = (v) => (v * 100).toFixed(1) + "%";
+  // A few clumps of wax, each a handful of overlapping blobs that merge into one lumpy shape.
+  for (let c = 0; c < 4; c++) {
+    const ang = (c / 4 + N.rnd() * .15) * 2 * Math.PI, rad = inner + .04 + N.rnd() * (.4 - inner);
+    for (let k = 0; k < 3; k++) {
+      const a = ang + (N.rnd() - .5) * .7, d = rad + (N.rnd() - .5) * .1;
+      blobs.push(`<span class="blob" style="--x:${pc(.5 + Math.cos(a) * d)};--y:${pc(.5 + Math.sin(a) * d)};--s:${pc(.08 + N.rnd() * .12)};`
+        + `--dx:${Math.round((N.rnd() - .5) * 90)}%;--dy:${Math.round((N.rnd() - .5) * 90)}%;--t:${Math.round(45 + N.rnd() * 55)}s;--d:-${Math.round(N.rnd() * 80)}s"></span>`);
+    }
+  }
+  return `<span class="liquid"><span class="lava">${blobs.join("")}</span>${r.liquid.g ? `<span class="glitter"></span>` : ""}</span>`;
+}
 function discHTML(r, big = false) {
   if (!r.disc) return "";
   wantFx(r, big);
@@ -965,9 +967,8 @@ function discHTML(r, big = false) {
   const liq = r.disc === "vinyl" && r.liquid;
   const cls = ["disc", r.disc, r.pic && "pic", url && "fxd", liq && "liq"].filter(Boolean).join(" ");
   const art = r.cover ? `url('${r.cover}')` : "none";
-  return `<span class="${cls}"${r.fx ? ` data-fx="${r.id}"` : ""} style="--v1:${r.v1};--lab:${r.lab};--dur:${r.dur};--art:${art};--h:${r.hue}${url ? `;--fx:url('${url}')` : ""}${liq ? `;--liq:${liq.c};--glit:${liq.g}` : ""}">
-    <span class="spin">${r.disc === "vinyl" ? `<span class="grooves"></span><span class="label"></span><span class="hole"></span>` : ""}</span>
-    ${liq ? `<span class="liquid"><span class="tide"><span class="slosh"><span class="wave back"></span><span class="wave"></span></span></span></span>` : ""}
+  return `<span class="${cls}"${r.fx ? ` data-fx="${r.id}"` : ""} style="--v1:${r.v1};--lab:${r.lab};--dur:${r.dur};--art:${art};--h:${r.hue}${url ? `;--fx:url('${url}')` : ""}${liq ? `;--liq:${liq.c};--wash:${liq.w};--glit:${liq.g || "transparent"}` : ""}">
+    <span class="spin">${r.disc === "vinyl" ? `${liq ? liquidHTML(r) : ""}<span class="grooves"></span><span class="label"></span><span class="hole"></span>` : ""}</span>
     <span class="sheen"></span></span>`;
 }
 function cardHTML(r, extra = "") {
