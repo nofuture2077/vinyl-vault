@@ -566,7 +566,9 @@ function vinylLook(text, desc, id) {
   // "Transparent Red" or "Red Translucent" make that color see-through; a lone "Clear" is a color.
   for (const m of t.matchAll(CLEAR)) {
     const a = /semi/.test(m[0]) ? .8 : .62, end = m.index + m[0].length;
-    const near = found.find((c) => c.i >= end && c.i - end <= 2) || found.find((c) => c.end <= m.index && m.index - c.end <= 2);
+    // Only a color right next to it, not one across a comma: "Magenta Transparent, Blue Liquid".
+    const next = (a, b) => b >= a && b - a <= 2 && /^[\s-]*$/.test(lower.slice(a, b));
+    const near = found.find((c) => next(end, c.i)) || found.find((c) => next(c.end, m.index));
     if (near) near.a = Math.min(near.a, a);
     else found.push({ i: m.index, end, hex: "#dfe3e8", a: .3 });
   }
