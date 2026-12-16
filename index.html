@@ -11,7 +11,7 @@
 /* Layout: a dark listening room. The sleeves carry the color; the room takes its glow
    from whichever record you hover. The record sliding out of its sleeve is the one loud
    effect, and each disc is drawn from its Discogs format: colored, clear, marbled,
-   splatter, picture disc, CD. */
+   splatter, liquid-filled, picture disc, CD. */
 @property --hue { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
 :root {
   color-scheme: dark;
@@ -207,6 +207,46 @@ select { background: var(--panel); border: 1px solid var(--line); border-radius:
   background: conic-gradient(from 210deg, transparent 0 6%, rgba(255,255,255,.16) 11%, transparent 17% 50%, rgba(255,255,255,.12) 57%, transparent 64%);
   -webkit-mask: radial-gradient(circle closest-side, transparent calc(var(--lab) * 100%), #000 calc(var(--lab) * 100% + 1%));
           mask: radial-gradient(circle closest-side, transparent calc(var(--lab) * 100%), #000 calc(var(--lab) * 100% + 1%)); }
+
+/* Liquid-filled: a sealed chamber round a small center label, part filled with colored
+   liquid (often with glitter). The chamber turns with the record, but the liquid stays
+   level and rocks; sliding out of the sleeve or turning on the platter drags it up one
+   side, and when the record stops it settles back with a little slosh. */
+.liq .spin { background: radial-gradient(circle closest-side, rgba(223, 227, 232, .3) calc(var(--lab) * 100%), var(--v1) calc(var(--lab) * 100% + .2%)); }
+.liq .label { inset: calc((1 - var(--lab) * .42) * 50%); }
+.liq .sheen { -webkit-mask: radial-gradient(circle closest-side, transparent calc(var(--lab) * 42%), #000 calc(var(--lab) * 42% + 1%));
+                      mask: radial-gradient(circle closest-side, transparent calc(var(--lab) * 42%), #000 calc(var(--lab) * 42% + 1%)); }
+.liquid { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; pointer-events: none; background: rgba(225, 232, 240, .1);
+  -webkit-mask: radial-gradient(circle closest-side, transparent calc(var(--lab) * 42%), #000 calc(var(--lab) * 42% + .5%), #000 calc(var(--lab) * 100% - .3%), transparent calc(var(--lab) * 100% + .2%));
+          mask: radial-gradient(circle closest-side, transparent calc(var(--lab) * 42%), #000 calc(var(--lab) * 42% + .5%), #000 calc(var(--lab) * 100% - .3%), transparent calc(var(--lab) * 100% + .2%)); }
+/* The chamber walls, over the liquid. */
+.liquid::after { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle closest-side, rgba(0,0,0,.4) calc(var(--lab) * 42% + .5%), rgba(255,255,255,.4) calc(var(--lab) * 42% + 1%), transparent calc(var(--lab) * 42% + 2%),
+    transparent calc(var(--lab) * 100% - 2%), rgba(255,255,255,.35) calc(var(--lab) * 100% - .8%), rgba(0,0,0,.45) calc(var(--lab) * 100%)); }
+.tide { position: absolute; inset: 0; transform: rotate(var(--tilt, 0deg)); transition: transform 1.6s cubic-bezier(.3, 1.7, .45, 1); }
+.slosh { position: absolute; inset: 0; animation: slosh 5.5s ease-in-out infinite alternate; }
+@keyframes slosh { from { rotate: -5deg; } to { rotate: 5deg; } }
+/* The surface is a strip three records wide with a wave cut along its top, flowing sideways
+   by one record width per loop. */
+.wave { position: absolute; left: -50%; width: 300%; top: 48.5%; height: 42%; background: var(--liq); animation: flow var(--flow, 6s) linear infinite;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5C25 0 25 0 50 5S75 10 100 5V10H0Z'/%3E%3C/svg%3E") 0 0 / calc(100% / 6) 9% repeat-x, linear-gradient(transparent 8.5%, #000 8.5%);
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5C25 0 25 0 50 5S75 10 100 5V10H0Z'/%3E%3C/svg%3E") 0 0 / calc(100% / 6) 9% repeat-x, linear-gradient(transparent 8.5%, #000 8.5%); }
+.wave.back { top: 47%; opacity: .5; filter: brightness(1.4); animation-direction: reverse; animation-duration: calc(var(--flow, 6s) * 1.6);
+  -webkit-mask-size: calc(100% / 9) 9%, auto; mask-size: calc(100% / 9) 9%, auto; }
+.wave.back::before, .wave.back::after { display: none; }
+/* Glitter (or, without it, a few bubbles) suspended in the liquid: it flows with the
+   surface, sinks and lifts, and twinkles as the flakes turn. */
+.wave::before, .wave::after { content: ""; position: absolute; inset: 0; animation: sink 7s ease-in-out infinite alternate;
+  background-image: radial-gradient(circle at 20% 30%, var(--glit) 0 5%, transparent 8%), radial-gradient(circle at 70% 60%, var(--glit) 0 4%, transparent 7%),
+    radial-gradient(circle at 45% 80%, var(--glit) 0 6%, transparent 9%);
+  background-size: 1.9% 13%, 2.7% 17%, 1.3% 11%; }
+.wave::after { background-size: 2.3% 15%, 1.1% 19%, 3.1% 12%; background-position: 1% 3%, 2% 5%, 0 7%; animation: twinkle 1.3s steps(3) infinite alternate, sink 9s ease-in-out -3s infinite alternate-reverse; }
+@keyframes flow { to { transform: translateX(-33.3333%); } }
+@keyframes sink { from { translate: 0 -4%; } to { translate: 0 5%; } }
+@keyframes twinkle { from { opacity: .2; } to { opacity: 1; } }
+.card.live .liq { --tilt: 11deg; --flow: 3.5s; }
+.lb-rec .liq { --tilt: 20deg; --flow: 2.4s; }
+.lb-rec .liq:hover { --tilt: 0deg; --flow: 6s; }
 
 .halo { position: absolute; z-index: 0; left: 4%; top: 4%; width: 82%; aspect-ratio: 1; border-radius: 12px; pointer-events: none;
   background-position: center; background-size: cover; filter: blur(30px) saturate(2.2); opacity: 0; transition: opacity .5s; }
@@ -495,6 +535,7 @@ const COLORS = [
 // "Transparant" is a common spelling on Discogs.
 const CLEAR = /\b(semi[- ]?clear|semi[- ]?transparent|clear|transparent|transparant|translucent|see[- ]through|crystal)\b/g;
 // Text between two colors that makes the second one the base: "Red in Clear", "Black Splatter on White".
+const LIQUID = /\bliquid|\b(oil|water)[- ]filled\b/;
 const BASE_AFTER = /^\s*(splatt?ers?\s+)?(in|on|inside|within|over)\s+(a\s+)?$/;
 const hexRgb = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 const light = (hex) => { const [r, g, b] = hexRgb(hex); return r * .3 + g * .59 + b * .11 > 150; };
@@ -530,6 +571,26 @@ function vinylLook(text, desc, id) {
     else found.push({ i: m.index, end, hex: "#dfe3e8", a: .3 });
   }
   found.sort((x, y) => x.i - y.i);
+  // Liquid-filled: the color named just before "Liquid" fills the chamber, the one before
+  // "Glitter" is the glitter; neither is a color of the vinyl itself.
+  let liquid = null;
+  if (LIQUID.test(lower)) {
+    const take = (re) => {
+      for (const m of lower.matchAll(re)) {
+        const k = found.findIndex((c) => c.end <= m.index && /^[\s-]*$/.test(lower.slice(c.end, m.index)));
+        if (k >= 0) return found.splice(k, 1)[0];
+      }
+      return null;
+    };
+    const lc = take(/\b(liquid|oil|water)\b/g) || { hex: "#2f8fd8", a: 1 };
+    const glitter = /\b(glitter|sparkl|flake|shimmer)/.test(lower);
+    const gc = take(/\b(glitter|sparkl|flake|shimmer)/g);
+    liquid = {
+      c: rgba({ hex: lc.hex, a: Math.min(lc.a, .88) }),
+      g: gc ? rgba(gc) : glitter ? (light(lc.hex) ? "#c9a243" : "#f1d98a") : "rgba(255,255,255,.4)",
+    };
+    if (!found.length) found.push({ i: 0, end: 0, hex: "#dfe3e8", a: .3 });
+  }
   let cic = false;
   for (let k = 0; k < found.length - 1; k++) {
     const between = lower.slice(found[k].end, found[k + 1].i);
@@ -559,7 +620,7 @@ function vinylLook(text, desc, id) {
   if (splat && fx && fx !== "splatter") splatCol = cols.length > need ? cols.pop() : contrastTo(cols);
   while (cols.length < need) cols.push(contrastTo(cols));
   if (!fx) cols = cols.slice(0, 1);
-  return { v1: rgba(cols[0]), cols, fx, splatCol, pic };
+  return { v1: rgba(cols[0]), cols, fx, splatCol, pic, liquid: pic ? null : liquid };
 }
 
 /* ---------- Painting effect pressings ---------- */
@@ -756,22 +817,25 @@ function parseRelease(it) {
   const fm = b.formats || [];
   const main = fm.find((f) => f.name !== "Box Set" && f.name !== "All Media") || fm[0] || { name: "" };
   // A release can hold several discs ("LP + Flexi-disc, Picture Disc"). The record drawn,
-  // its color, effect and speed all come from the first one.
+  // its color, effect and speed all come from the first one, unless another disc in the
+  // release is liquid-filled: that one is drawn instead.
   const mainDesc = main.descriptions || [];
-  const desc = mainDesc;
-  const text = main.text || "";
-  const disc = DISC[main.name] || "";
+  const drawn = fm.find((f) => DISC[f.name] === "vinyl" && LIQUID.test((f.text || "").toLowerCase())) || main;
+  const desc = drawn.descriptions || [];
+  const text = drawn.text || "";
+  const disc = DISC[drawn.name] || "";
   const qty = parseInt(main.qty, 10) || 1;
-  const size = ['12"', '10"', '7"'].find((s) => mainDesc.includes(s)) || "";
-  const short = disc === "vinyl" ? (mainDesc.includes("LP") ? "LP" : size || "Vinyl") : main.name || "Other";
-  const rpm = desc.includes("78 RPM") ? 78 : desc.includes("45 RPM") ? 45 : size === '7"' ? 45 : 33;
+  const sizeOf = (d) => ['12"', '10"', '7"'].find((s) => d.includes(s)) || "";
+  const size = sizeOf(mainDesc), drawnSize = sizeOf(desc);
+  const short = DISC[main.name] === "vinyl" ? (mainDesc.includes("LP") ? "LP" : size || "Vinyl") : main.name || "Other";
+  const rpm = desc.includes("78 RPM") ? 78 : desc.includes("45 RPM") ? 45 : drawnSize === '7"' ? 45 : 33;
   const artists = b.artists || [];
   const artist = artists.map((a, i) => {
     const j = (a.join || "").trim();
     return cleanName(a.anv || a.name) + (i < artists.length - 1 ? (!j || j === "," ? ", " : ` ${j} `) : "");
   }).join("");
   const lab = b.labels?.[0] || {};
-  const look = disc === "vinyl" ? vinylLook(text, desc, b.id || 0) : { v1: "#141416", cols: [], fx: "", splatCol: null, pic: false };
+  const look = DISC[drawn.name] === "vinyl" ? vinylLook(text, desc, b.id || 0) : { v1: "#141416", cols: [], fx: "", splatCol: null, pic: false, liquid: null };
   return {
     id: b.id || it.id,
     added: Date.parse(it.date_added) || 0,
@@ -788,7 +852,7 @@ function parseRelease(it) {
     kind: disc || "other",
     disc,
     dur: { 33: "1.8s", 45: "1.33s", 78: ".77s" }[rpm],
-    lab: size === '7"' ? .48 : size === '10"' ? .4 : .34,
+    lab: drawnSize === '7"' ? .48 : drawnSize === '10"' ? .4 : .34,
     ...look,
     genres: b.genres || [],
     styles: b.styles || [],
@@ -896,10 +960,12 @@ function discHTML(r, big = false) {
   if (!r.disc) return "";
   wantFx(r, big);
   const url = r.fx ? fxUrl(r, big) : "";
-  const cls = ["disc", r.disc, r.pic && "pic", url && "fxd"].filter(Boolean).join(" ");
+  const liq = r.disc === "vinyl" && r.liquid;
+  const cls = ["disc", r.disc, r.pic && "pic", url && "fxd", liq && "liq"].filter(Boolean).join(" ");
   const art = r.cover ? `url('${r.cover}')` : "none";
-  return `<span class="${cls}"${r.fx ? ` data-fx="${r.id}"` : ""} style="--v1:${r.v1};--lab:${r.lab};--dur:${r.dur};--art:${art};--h:${r.hue}${url ? `;--fx:url('${url}')` : ""}">
+  return `<span class="${cls}"${r.fx ? ` data-fx="${r.id}"` : ""} style="--v1:${r.v1};--lab:${r.lab};--dur:${r.dur};--art:${art};--h:${r.hue}${url ? `;--fx:url('${url}')` : ""}${liq ? `;--liq:${liq.c};--glit:${liq.g}` : ""}">
     <span class="spin">${r.disc === "vinyl" ? `<span class="grooves"></span><span class="label"></span><span class="hole"></span>` : ""}</span>
+    ${liq ? `<span class="liquid"><span class="tide"><span class="slosh"><span class="wave back"></span><span class="wave"></span></span></span></span>` : ""}
     <span class="sheen"></span></span>`;
 }
 function cardHTML(r, extra = "") {
